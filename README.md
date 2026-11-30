@@ -59,6 +59,19 @@ uvicorn app.main:app --reload
 pytest tests/ -v
 ```
 
+## Tareas de mantenimiento (Factor XII - Admin processes)
+
+Para correr una tarea puntual con el mismo código y config que usa el
+servicio real (no un script aparte con su propia conexión):
+
+```bash
+docker compose run --rm document_service python -m app.scripts.manage_indexes
+```
+
+Hoy solo verifica/crea el índice único de `checksum` e imprime los índices
+existentes. Cualquier otra tarea de mantenimiento futura va en `app/scripts/`
+siguiendo el mismo patrón: importar de `app.core`, nunca reconectar a mano.
+
 ## Correr como parte del stack completo
 
 Este repo se construye como imagen Docker desde el `docker-compose.yml` del repo
