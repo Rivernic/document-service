@@ -30,6 +30,21 @@ async def ping_database() -> bool:
     except Exception:
         return False
 
+async def ensure_indexes() -> None:
+    """
+    Crea el índice único de `checksum` si todavía no existe.
+
+    El repositorio ya chequea duplicados antes de insertar (`get_by_checksum`),
+    pero ese chequeo + insert no es atómico: dos uploads del mismo PDF en
+    paralelo pueden pasar el chequeo los dos antes de que cualquiera persista,
+    y terminar duplicados en la base. El índice único es la garantía real,
+    a nivel de base de datos: el segundo insert concurrente falla con
+    DuplicateKeyError en vez de crear la copia.
+    """
+    collection = database.get_collection("documents")
+    await collection.create_index("checksum", unique=True)
+
+
 async def check_db_connection() -> bool:
     """
     Verifica la integridad de la conexión con el servidor MongoDB.

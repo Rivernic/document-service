@@ -61,6 +61,29 @@ class TestCreateAndRetrieve:
         assert len(pagina) == 2
 
 
+class TestUnicidadDeChecksum:
+    """
+    El chequeo de duplicados en DocumentService (get_by_checksum antes de
+    insertar) no es atómico: no alcanza solo, como comentario adicional
+    (en la práctica, bajo dos uploads concurrentes del mismo PDF podría
+    fallar) hace falta la garantía real a nivel de base de datos.
+    """
+
+    @pytest.mark.asyncio
+    async def test_index_unico_rechaza_el_segundo_insert_con_mismo_checksum(
+        self, repository, sample_doc
+    ):
+        # Mismo índice que arma la app al arrancar, pero contra la base de
+        # test (mongomock), no la real.
+        await repository.collection.create_index("checksum", unique=True)
+
+        await repository.create(sample_doc)
+        with pytest.raises(Exception):
+            # Mismo checksum, sin pasar por el chequeo de la capa de servicio:
+            # simula la carrera entre dos uploads concurrentes.
+            await repository.create({**sample_doc, "filename": "otro.pdf"})
+
+
 class TestUpdateAndDelete:
 
     @pytest.mark.asyncio
