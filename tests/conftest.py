@@ -10,7 +10,7 @@ os.environ.setdefault("MONGO_URL", "mongodb://localhost:27017")
 os.environ.setdefault("MONGO_DB_NAME", "proyecto_desarrollo_test")
 
 import pytest
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 
 
 @pytest.fixture

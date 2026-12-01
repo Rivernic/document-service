@@ -7,7 +7,11 @@ levantar el stack completo con Traefik, Consul y MongoDB).
 
 ## Qué hace
 
-- Recibe un PDF, calcula su checksum (SHA-256) y extrae el texto con PyMuPDF.
+- Recibe un PDF y lo valida antes de procesarlo: extensión `.pdf`, tipo
+  `application/pdf` (en la subida multipart), máximo 15 MB y firma `%PDF` en los
+  primeros bytes del contenido (no alcanza con confiar en el nombre).
+- Calcula su checksum (SHA-256) y extrae el texto con PyMuPDF, todo en memoria
+  (no escribe archivos temporales).
 - Persiste el documento en MongoDB; rechaza duplicados por checksum.
 - Expone CRUD sobre los documentos persistidos.
 
@@ -28,11 +32,12 @@ tests/
 
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
-| `POST` | `/documents` | Sube un PDF, lo procesa y persiste |
-| `GET` | `/documents` | Lista documentos (paginado) |
+| `POST` | `/documents/upload` | Sube un PDF como archivo (`multipart/form-data`), lo valida, extrae el texto y lo persiste (`201`) |
+| `POST` | `/documents/upload-base64` | Igual que el anterior, pero el PDF viaja como Base64 en un JSON: `{"filename": "...", "file_base64": "..."}` |
+| `GET` | `/documents/` | Lista documentos (paginado con `skip` y `limit`) |
 | `GET` | `/documents/{id}` | Obtiene un documento por id |
-| `PUT` | `/documents/{id}` | Actualiza un documento |
-| `DELETE` | `/documents/{id}` | Elimina un documento |
+| `PUT` | `/documents/{id}` | Actualiza el contenido de un documento |
+| `DELETE` | `/documents/{id}` | Elimina un documento (`204`) |
 | `GET` | `/health/live` | Liveness: el proceso está vivo |
 | `GET` | `/health/ready` (alias `/health`) | Readiness: hace ping a MongoDB (`503` si no responde) |
 
@@ -44,8 +49,9 @@ Variables de entorno (ver `.env.example`):
 
 | Variable | Qué controla |
 | --- | --- |
-| `MONGO_URL` | Connection string completo de MongoDB (con usuario/password) |
+| `MONGO_URL` | Connection string completo de MongoDB (con usuario/password; si la clave tiene `@`, `:`, `/` o `?` hay que escaparla según RFC 3986, o usar solo letras y números) |
 | `MONGO_DB_NAME` | Nombre de la base de datos |
+| `LOG_LEVEL` | Nivel de log por salida estándar: `DEBUG`, `INFO` (por defecto), `WARNING` o `ERROR` |
 
 `.env` nunca se commitea (está en `.gitignore`); copiar `.env.example` y completar
 con credenciales reales.

@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class DocumentBase(BaseModel):
     filename: str
@@ -13,9 +13,7 @@ class DocumentResponse(DocumentBase):
     client_ip: Optional[str] = Field(None, description="IP del cliente que subió el documento")
     created_at: Optional[datetime] = None 
 
-    class Config:
-        from_attributes = True
-        extra = "ignore" 
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
 
 class DocumentUpdate(BaseModel):
     content: Optional[str] = None

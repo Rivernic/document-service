@@ -1,5 +1,6 @@
 import base64
 import binascii
+import logging
 from typing import List
 from fastapi import APIRouter, HTTPException, Request, status, UploadFile, File
 from bson.errors import InvalidId
@@ -8,6 +9,8 @@ from app.core.config import settings
 from app.schemas.document_schema import DocumentResponse, DocumentUpdate, DocumentBase64Upload
 from app.repositories.document_repository import DocumentRepository
 from app.services.document_service import DocumentService
+
+logger = logging.getLogger(__name__)
 
 # Definicion del router con su prefijo y etiquetas para Swagger
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -74,8 +77,8 @@ async def _procesar_y_guardar(file_content: bytes, filename: str, client_ip: str
     except ValueError as e:
         # Captura errores de duplicados (checksum) o errores de proceso
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
-        print(f"Internal Error: {e}")
+    except Exception:
+        logger.exception("Error interno al procesar el documento")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Error interno al procesar el documento"

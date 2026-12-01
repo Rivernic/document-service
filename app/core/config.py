@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
 
+    # Nivel de log (Factor XI): DEBUG, INFO, WARNING o ERROR. Va por variable
+    # de entorno para cambiarlo sin tocar código.
+    LOG_LEVEL: str = "INFO"
+
     # Validación de tamaño
     MAX_FILE_SIZE: int = 15 * 1024 * 1024 #Esto equivale a 15Mb
     ALLOWED_EXTENSIONS: list = ["pdf"]
