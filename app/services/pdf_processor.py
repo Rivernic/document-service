@@ -1,5 +1,5 @@
 import hashlib
-import fitz  # PyMuPDF
+import pymupdf  # PyMuPDF
 import io
 
 def extract_text(pdf_bytes: bytes) -> str:
@@ -20,7 +20,7 @@ def extract_text(pdf_bytes: bytes) -> str:
     try:
         # 3. Extracción en memoria usando PyMuPDF
         # Abrimos el stream de bytes sin tocar el disco rígido 
-        with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+        with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
             for page in doc:
                 text_content += page.get_text()
         

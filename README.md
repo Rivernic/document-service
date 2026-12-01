@@ -46,6 +46,7 @@ Variables de entorno (ver `.env.example`):
 | --- | --- |
 | `MONGO_URL` | Connection string completo de MongoDB (con usuario/password) |
 | `MONGO_DB_NAME` | Nombre de la base de datos |
+| `LOG_LEVEL` | Nivel de log por salida estándar: `DEBUG`, `INFO` (por defecto), `WARNING` o `ERROR` |
 
 `.env` nunca se commitea (está en `.gitignore`); copiar `.env.example` y completar
 con credenciales reales.
